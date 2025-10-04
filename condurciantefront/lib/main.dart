@@ -5,37 +5,63 @@ import 'package:provider/provider.dart';
 
 // Importamos nuestros propios archivos: la Vista y el ViewModel.
 // Es buena práctica usar rutas relativas.
-import 'vistas/pantalla_principal.dart';
-import 'vistaModelos/pantalla_VistaModelo.dart';
+import 'vistas/viaje_view.dart';
+import 'vistaModelos/viaje_viewmodel.dart';
+import 'modelos/rol_model.dart';
+import 'vistaModelos/rol_viewmodel.dart';
+import 'vistas/rol_view.dart';
+import 'vistas/conductor_view.dart';
+import 'vistaModelos/conductor_viewmodel.dart';
+
 
 // El punto de entrada principal de toda la aplicación.
 void main() {
   runApp(const MyApp());
 }
 
-// MyApp es el widget raíz de la aplicación.
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // ChangeNotifierProvider es el widget clave de Provider.
-    // Su función es crear una instancia de nuestro HomeViewModel y hacerla
-    // accesible a todos los widgets que estén por debajo de él en el árbol (en este caso, toda la app).
-    return ChangeNotifierProvider(
-      // La propiedad 'create' construye nuestro ViewModel.
-      // Esto asegura que solo haya una instancia del ViewModel para la pantalla.
-      create: (context) => HomeViewModel(),
-
-      // El hijo de nuestro Provider es la MaterialApp, la aplicación en sí.
+    // MultiProvider nos permite proveer varias instancias de ViewModels a la vez.
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => RolViewModel()),
+        ChangeNotifierProvider(create: (context) => ViajeViewModel()),
+        ChangeNotifierProvider(create: (context) => ConductorViewModel()),
+        // ... aquí puedes añadir más ViewModels en el futuro
+      ],
       child: const MaterialApp(
-        // Esta línea quita la molesta cinta de "DEBUG" en la esquina superior derecha.
         debugShowCheckedModeBanner: false,
         title: 'Condurciante',
-
-        // La pantalla de inicio de nuestra aplicación ahora es HomeView.
-        home: HomeView(),
+        // La pantalla de inicio ahora es nuestro 'guardia de tráfico'.
+        home: PantallaDecisoria(),
       ),
     );
+  }
+}
+
+// Este widget actúa como un "guardia de tráfico" o "wrapper".
+// Su único trabajo es escuchar al RolViewModel y decidir qué pantalla mostrar.
+class PantallaDecisoria extends StatelessWidget {
+  const PantallaDecisoria({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // Escuchamos los cambios en el RolViewModel.
+    final rolViewModel = context.watch<RolViewModel>();
+
+    // Usamos un switch para decidir qué vista mostrar.
+    switch (rolViewModel.rolActual) {
+      case RolUsuario.comerciante:
+        return const ViajeView(); // Si es comerciante, muestra la vista de viaje.
+      case RolUsuario.conductor:
+        return const ConductorView(); // Si es conductor, muestra su vista.
+      case RolUsuario.indefinido:
+      default:
+      // Si no ha elegido rol, muestra la pantalla de selección.
+        return const RolView();
+    }
   }
 }
