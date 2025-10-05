@@ -1,0 +1,38 @@
+version: "3.9"
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: condurcianteDB
+    restart: always
+    environment:
+      MYSQL_DATABASE: condurcianteBD
+      MYSQL_USER: condurciante
+      MYSQL_PASSWORD: condurciante123
+      MYSQL_ROOT_PASSWORD: condurciante123
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+  app:
+    build: .
+    container_name: condurcianteapp
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./condurcianteBack:/app/condurcianteBack
+      - ./condurciantefront:/app/condurciantefront
+    environment:
+      - DEBUG:True
+      - DB_NAME:condurcianteBD
+      - DB_USER:condurciante
+      - DB_PASSWORD:condurciante123
+      - DB_HOST:db
+      - DB_PORT:3306
+
+volumes:
+  mysql_data:

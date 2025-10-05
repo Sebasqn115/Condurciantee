@@ -7,4 +7,4 @@ class ViajeModel(models.Model):
     puntoInicio = models.CharField('Punto de inicio', max_length=200)
     puntoDestino = models.CharField('Punto de destino', max_length=200)
     tipoMercancia = models.CharField('Tipo de mercancia', max_length=100)
-    
+
