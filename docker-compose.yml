@@ -1,4 +1,4 @@
-version: "3.9"
+
 
 services:
   db:
@@ -27,12 +27,17 @@ services:
       - ./condurcianteBack:/app/condurcianteBack
       - ./condurciantefront:/app/condurciantefront
     environment:
-      - DEBUG:True
-      - DB_NAME:condurcianteBD
-      - DB_USER:condurciante
-      - DB_PASSWORD:condurciante123
-      - DB_HOST:db
-      - DB_PORT:3306
-
+      DEBUG: "True"
+      DB_NAME: condurcianteBD
+      DB_USER: condurciante
+      DB_PASSWORD: condurciante123
+      DB_HOST: db
+      DB_PORT: 3306
+    command: >
+      /bin/sh -c "
+      /app/venv/bin/python /app/condurcianteBack/manage.py makemigrations &&
+      /app/venv/bin/python /app/condurcianteBack/manage.py migrate &&
+      /app/venv/bin/python /app/condurcianteBack/manage.py runserver 0.0.0.0:8000
+      "
 volumes:
   mysql_data:
