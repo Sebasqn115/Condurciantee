@@ -46,6 +46,8 @@ INSTALLED_APPS = [
     'pago',
     'viaje',
     'acuerdo',
+    'rol',
+    'vehiculo',
 ]
 
 MIDDLEWARE = [

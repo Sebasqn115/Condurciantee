@@ -1,7 +1,9 @@
 from django.db import models
+from comerciante.models import ComercianteModel
+from viaje.models import ViajeModel
 
 # Create your models here.
-class Oferta(models.Model):
+class OfertaModel(models.Model):
     id_oferta = models.AutoField(primary_key=True)
     dias = models.DateTimeField()
     cantidadViajes = models.IntegerField('Cantidad de viajes')
@@ -9,4 +11,8 @@ class Oferta(models.Model):
     horaFin = models.DateTimeField()
     precio = models.DecimalField('Precio', max_digits=7, decimal_places=2)
     disponibles = models.CharField('Ofertas Disponibles', max_length=200)
+    tipoViaje = models.CharField('Tipo de viaje', max_length=50)
+    diasPredeterminados = models.CharField('Dias predeterminados', max_length=200)
+    id_comerciante = models.ForeignKey(ComercianteModel, verbose_name='Comerciante', on_delete=models.CASCADE)
+    id_viaje = models.ForeignKey(ViajeModel, verbose_name='Viaje', on_delete=models.CASCADE)
     
