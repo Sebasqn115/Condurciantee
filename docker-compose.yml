@@ -7,7 +7,7 @@ services:
     restart: always
     environment:
       MYSQL_DATABASE: condurcianteBD
-      MYSQL_USER: condurciante
+      MYSQL_USER: root
       MYSQL_PASSWORD: condurciante123
       MYSQL_ROOT_PASSWORD: condurciante123
     volumes:
@@ -29,7 +29,7 @@ services:
     environment:
       DEBUG: "True"
       DB_NAME: condurcianteBD
-      DB_USER: condurciante
+      DB_USER: root
       DB_PASSWORD: condurciante123
       DB_HOST: db
       DB_PORT: 3306
@@ -38,6 +38,7 @@ services:
       /app/venv/bin/python /app/condurcianteBack/manage.py makemigrations &&
       /app/venv/bin/python /app/condurcianteBack/manage.py migrate &&
       /app/venv/bin/python /app/condurcianteBack/manage.py runserver 0.0.0.0:8000
+      sh -c "./wait-for-it.sh db:3306 -- python manage.py runserver 0.0.0.0:8000"
       "
 volumes:
   mysql_data:

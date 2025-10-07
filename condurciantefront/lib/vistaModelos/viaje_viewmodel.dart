@@ -10,7 +10,7 @@ import '../modelos/viaje_model.dart';
 class ViajeViewModel extends ChangeNotifier {
   final ApiService _apiService = ApiService();
 
-  // --- ESTADO ---
+  // --- ESTADO GENERAL ---
   bool _isLoading = false;
   String _errorMessage = "";
   int _selectedBottomNavIndex = 0;
@@ -25,16 +25,10 @@ class ViajeViewModel extends ChangeNotifier {
   String _direccionInicio = "";
   String _direccionDestino = "";
 
-  // Por defecto, el viaje será de 'ida'.
   TipoDeViaje _tipoDeViajeSeleccionado = TipoDeViaje.ida;
-  int _cantidadViajes = 1; //Estado para la cantidad de viajes
-
-  // Usamos un Set para guardar los días. Un Set es como una lista que no permite duplicados.
-  // Guardaremos el índice del día (0=Lunes, 1=Martes, etc.)
+  int _cantidadViajes = 1;
   final Set<int> _diasSeleccionados = {};
-
-  String _montoAPagar = ""; //Monto de sugerencia de pago
-
+  String _montoAPagar = "";
 
   // --- GETTERS ---
   bool get isLoading => _isLoading;
@@ -50,8 +44,7 @@ class ViajeViewModel extends ChangeNotifier {
   Set<int> get diasSeleccionados => _diasSeleccionados;
   String get montoAPagar => _montoAPagar;
 
-
-  // --- MÉTODOS ---
+  // --- MÉTODOS PRINCIPALES ---
 
   Future<void> obtenerViajes() async {
     _isLoading = true;
@@ -70,45 +63,30 @@ class ViajeViewModel extends ChangeNotifier {
   void hacerViaje() { /* ... */ }
   void modificarViaje() { /* ... */ }
 
+  Future<void> onMapLongPress(LatLng posicion) async {
+    _isLoading = true;
+    notifyListeners();
 
-  void onMapLongPress(LatLng posicion) async {
-    // Si no hay marcador de inicio, crea el primero Y BUSCA SU DIRECCIÓN.
     if (_inicioMarker == null) {
-      _isLoading = true; // Mostramos que estamos "pensando"
-      notifyListeners();
-
       _inicioMarker = Marker(
         markerId: const MarkerId('inicio'),
         position: posicion,
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
       );
       _polylines.clear();
-
-      // ¡Llamamos a la nueva función de geocoding!
       try {
         _direccionInicio = await _apiService.obtenerDireccionDeLatLng(posicion);
       } catch(e) {
         _direccionInicio = "Error al obtener dirección";
       }
-
-      _isLoading = false;
-    }
-    // Si ya hay un inicio pero no un destino, crea el segundo Y TRAZA LA RUTA.
-    else if (_destinoMarker == null) {
-      _isLoading = true;
-      notifyListeners();
-
+    } else if (_destinoMarker == null) {
       _destinoMarker = Marker(
         markerId: const MarkerId('destino'),
         position: posicion,
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
       );
-      await _trazarRuta(); // Esta función ya actualiza ambas direcciones
-
-      _isLoading = false;
-    }
-    // Si ya existen ambos, reinicia todo.
-    else {
+      await _trazarRuta();
+    } else {
       _inicioMarker = null;
       _destinoMarker = null;
       _polylines.clear();
@@ -116,6 +94,7 @@ class ViajeViewModel extends ChangeNotifier {
       _direccionDestino = "";
     }
 
+    _isLoading = false;
     notifyListeners();
   }
 
@@ -123,30 +102,26 @@ class ViajeViewModel extends ChangeNotifier {
     if (_inicioMarker == null || _destinoMarker == null) return;
     _polylines.clear();
 
-    final LatLng origen = _inicioMarker!.position;
-    final LatLng destino = _destinoMarker!.position;
+    final origen = _inicioMarker!.position;
+    final destino = _destinoMarker!.position;
 
     try {
       final directions = await _apiService.obtenerRuta(origen, destino);
 
       if (directions['routes'] != null && (directions['routes'] as List).isNotEmpty) {
-
-        //Extraemos y guardamos las direcciones en nuestras nuevas variables
         _direccionInicio = directions['routes'][0]['legs'][0]['start_address'];
         _direccionDestino = directions['routes'][0]['legs'][0]['end_address'];
 
         final String encodedPolyline = directions['routes'][0]['overview_polyline']['points'];
         final List<PointLatLng> points = PolylinePoints().decodePolyline(encodedPolyline);
-        final List<LatLng> polylineCoordinates = points
-            .map((point) => LatLng(point.latitude, point.longitude))
-            .toList();
-        final Polyline polyline = Polyline(
+        final List<LatLng> polylineCoordinates = points.map((p) => LatLng(p.latitude, p.longitude)).toList();
+
+        _polylines.add(Polyline(
           polylineId: const PolylineId('ruta'),
           color: Colors.blueAccent,
           points: polylineCoordinates,
           width: 5,
-        );
-        _polylines.add(polyline);
+        ));
       } else {
         _errorMessage = "No se encontró una ruta entre los puntos.";
       }
@@ -161,18 +136,16 @@ class ViajeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // --- NUEVO MÉTODO PARA MANEJAR LA SELECCIÓN DE BÚSQUEDA ---
+  // --- MÉTODOS DE DIRECCIÓN ---
   Future<void> seleccionarDireccion(Map<String, dynamic> sugerencia, {required bool esInicio}) async {
-    final String placeId = sugerencia['place_id'];
+    final placeId = sugerencia['place_id'];
 
     try {
       final detalles = await _apiService.obtenerDetallesLugar(placeId);
-
       final lat = detalles['geometry']['location']['lat'];
       final lng = detalles['geometry']['location']['lng'];
       final posicion = LatLng(lat, lng);
-
-      final String direccion = detalles['formatted_address'];
+      final direccion = detalles['formatted_address'];
 
       if (esInicio) {
         _direccionInicio = direccion;
@@ -190,53 +163,44 @@ class ViajeViewModel extends ChangeNotifier {
         );
       }
 
-      // Si ya tenemos ambos marcadores, trazamos la ruta.
       if (_inicioMarker != null && _destinoMarker != null) {
         await _trazarRuta();
       }
 
       notifyListeners();
-
     } catch (e) {
       _errorMessage = "No se pudieron obtener los detalles del lugar: $e";
       notifyListeners();
     }
   }
 
-  // --- NUEVO MÉTODO PARA ACTUALIZAR EL TIPO DE VIAJE
   void seleccionarTipoDeViaje(int index) {
     final nuevoTipo = TipoDeViaje.values[index];
-    // Si la selección no ha cambiado, no hacemos nada.
     if (_tipoDeViajeSeleccionado == nuevoTipo) return;
 
     _tipoDeViajeSeleccionado = nuevoTipo;
 
-    // Si el usuario selecciona "Vuelta" y ya tenemos ambos marcadores, los intercambiamos.
-    if ((_tipoDeViajeSeleccionado == TipoDeViaje.vuelta || _tipoDeViajeSeleccionado == TipoDeViaje.ida) && _inicioMarker != null && _destinoMarker != null) {
-      // Intercambiamos los marcadores
+    if ((_tipoDeViajeSeleccionado == TipoDeViaje.vuelta || _tipoDeViajeSeleccionado == TipoDeViaje.ida) &&
+        _inicioMarker != null && _destinoMarker != null) {
       final tempMarker = _inicioMarker;
       _inicioMarker = _destinoMarker;
       _destinoMarker = tempMarker;
 
-      // Intercambiamos las direcciones
       final tempDireccion = _direccionInicio;
       _direccionInicio = _direccionDestino;
       _direccionDestino = tempDireccion;
 
-      // Volvemos a trazar la ruta con los puntos intercambiados
       _trazarRuta();
     }
 
     notifyListeners();
   }
 
-  // Incrementar Viajes
   void incrementarViajes() {
     _cantidadViajes++;
     notifyListeners();
   }
 
-  //Decrementar viajes
   void decrementarViajes() {
     if (_cantidadViajes > 1) {
       _cantidadViajes--;
@@ -244,46 +208,67 @@ class ViajeViewModel extends ChangeNotifier {
     }
   }
 
-  // NUEVO MÉTODO PARA SELECCIONAR/DESELECCIONAR UN DÍA
   void toggleDiaSeleccionado(int diaIndex) {
-    // Si el día ya estaba en el set, lo quitamos.
     if (_diasSeleccionados.contains(diaIndex)) {
       _diasSeleccionados.remove(diaIndex);
-    }
-    // Si no estaba, lo añadimos.
-    else {
+    } else {
       _diasSeleccionados.add(diaIndex);
     }
-    // Notificamos a la UI que el estado de los días ha cambiado.
     notifyListeners();
   }
 
-  // NUEVO MÉTODO PARA EL BOTÓN DE CONFIRMACIÓN
   void confirmarDias() {
-    // Por ahora, solo imprimimos los días seleccionados para confirmar que funciona.
-    // En el futuro, aquí guardarías esta información para la "Oferta".
     debugPrint("Días confirmados: $_diasSeleccionados");
-    // Puedes añadir lógica para mostrar un SnackBar de confirmación, etc.
   }
 
-  // NUEVOS MÉTODOS PARA EL MONTO A PAGAR
   void actualizarMonto(String nuevoMonto) {
     _montoAPagar = nuevoMonto;
-    // No llamamos a notifyListeners() aquí para no redibujar la UI con cada letra.
-    // La UI se actualizará a través del controller del TextField.
   }
 
   void confirmarMonto() {
-    // Convertimos el texto a un número decimal.
     final double? monto = double.tryParse(_montoAPagar);
-
     if (monto != null) {
-      debugPrint("Monto confirmado por el comerciante: \$$monto");
-      // TODO: Aquí guardarías el monto para la futura "Oferta".
+      debugPrint("Monto confirmado: \$$monto");
     } else {
-      debugPrint("Error: El monto ingresado no es un número válido.");
       _errorMessage = "Por favor, ingresa un monto válido.";
-      notifyListeners(); // Notificamos para mostrar un posible error en la UI.
+      notifyListeners();
     }
+  }
+
+  // --- CREAR VIAJE ---
+  Future<void> crearViaje({
+    required String tipoTransporte,
+    required String tipoMercancia,
+  }) async {
+    if (_inicioMarker == null || _destinoMarker == null) {
+      _errorMessage = "Debes seleccionar puntos de inicio y destino.";
+      notifyListeners();
+      return;
+    }
+
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      // Solo los campos que existen en tu modelo Django
+      final nuevoViaje = ViajeModel(
+        idViaje: 0, // o null si tu modelo genera automáticamente
+        tipoTransporte: tipoTransporte,
+        tipoMercancia: tipoMercancia,
+        puntoInicio: _direccionInicio,
+        puntoDestino: _direccionDestino,
+      );
+
+      await _apiService.agregarViaje(nuevoViaje);
+      viajesDisponibles.add(nuevoViaje);
+      _errorMessage = "";
+      debugPrint("Viaje agregado exitosamente");
+    } catch (e) {
+      _errorMessage = "Error al crear el viaje: $e";
+      debugPrint(_errorMessage);
+    }
+
+    _isLoading = false;
+    notifyListeners();
   }
 }

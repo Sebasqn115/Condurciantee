@@ -50,4 +50,14 @@ class ViajeModel {
     // TODO: Implementar la lógica para agregar el tipo de transporte.
     print("Tipo de transporte agregado: $tipo");
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id_viaje': idViaje,
+      'tipoTransporte': tipoTransporte,
+      'puntoInicio': puntoInicio,
+      'puntoDestino': puntoDestino,
+      'tipoMercancia': tipoMercancia,
+    };
+  }
 }

@@ -4,10 +4,21 @@ import '../modelos/viaje_model.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/foundation.dart';
 
-class ApiService {
-  static const String baseUrl = "http://10.0.2.2:8000/api";
+class ApiService {  // 192.168.1.70
+  static const String baseUrl = 'http://10.2.83.0:8000/api/viajes/';
   static const String googleApiKey = "AIzaSyBmMQJlye_EJCrqpsjneLWxSz8e4a_s9kI"; //PONER API KEY SIN RESTRICCIONES //  API CON RESTRICCIONES: AIzaSyCql6iL5F2tzbgA9ewLXYNOLzumjZnuOJk
-                                                                                  // AIzaSyBmMQJlye_EJCrqpsjneLWxSz8e4a_s9kI -> API SIN RESTRICCIONES
+  // AIzaSyBmMQJlye_EJCrqpsjneLWxSz8e4a_s9kI -> API SIN RESTRICCIONES
+  Future<void> agregarViaje(ViajeModel viaje) async {
+    final response = await http.post(
+      Uri.parse(baseUrl),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(viaje.toJson()),
+    );
+
+    if (response.statusCode != 201) {
+      throw Exception('Error al crear viaje: ${response.body}');
+    }
+  }
 
   // Renombrado para consistencia en español
   Future<List<dynamic>> obtenerConductores() async {
@@ -22,14 +33,13 @@ class ApiService {
 
   // Nuevo método que el ViajeViewModel necesitará, según el diagrama.
   Future<List<ViajeModel>> obtenerViajes() async {
-    final url = Uri.parse("$baseUrl/viaje/"); // Asumiendo que tu endpoint es /api/viaje/
+    final url = Uri.parse(baseUrl);
     final response = await http.get(url);
 
     if (response.statusCode == 200) {
       final String responseBody = utf8.decode(response.bodyBytes);
       final List<dynamic> body = jsonDecode(responseBody);
-      final List<ViajeModel> viajes = body.map((dynamic item) => ViajeModel.fromJson(item)).toList();
-      return viajes;
+      return body.map((dynamic item) => ViajeModel.fromJson(item)).toList();
     } else {
       throw Exception("Error al obtener los viajes. Código de estado: ${response.statusCode}");
     }

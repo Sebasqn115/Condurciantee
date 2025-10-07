@@ -80,6 +80,39 @@ class _ViajeViewState extends State<ViajeView> {
                     const Text('Hacer Viaje', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 20),
 
+                    // --- BOTÓN PARA GUARDAR EL VIAJE EN LA BASE DE DATOS ---
+                    ElevatedButton(
+                      onPressed: () async {
+                        final viewModel = context.read<ViajeViewModel>();
+                        try {
+                          await viewModel.crearViaje(
+                            tipoTransporte: "Camión",
+                            tipoMercancia: "Frutas",
+                          );
+
+                          if (viewModel.errorMessage.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Viaje agregado exitosamente')),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(viewModel.errorMessage)),
+                            );
+                          }
+                        } catch (e) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Error inesperado: $e')),
+                          );
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      child: const Text('Agregar Viaje'),
+                    ),
+                    const SizedBox(height: 30),
+
                     // --- CAMPO DE TEXTO PARA PUNTO DE INICIO ---
                     GestureDetector(
                       onTap: () async {
@@ -247,7 +280,7 @@ class _ViajeViewState extends State<ViajeView> {
           ),
 
           // --- CAPA 3: EL BOTÓN DE CAMBIAR ROL ---
-          const Positioned(
+          Positioned(
             top: 40.0,
             right: 16.0,
             child: BotonCambiarRol(),
@@ -266,7 +299,7 @@ class _ViajeViewState extends State<ViajeView> {
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Perfil'),
         ],
         currentIndex: viewModel.selectedBottomNavIndex,
-        selectedItemColor: Colors.blue[800],
+        selectedItemColor: Colors.blue,
         onTap: viewModel.onBottomNavTapped,
       ),
     );
