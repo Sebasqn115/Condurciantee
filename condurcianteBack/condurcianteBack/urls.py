@@ -24,13 +24,16 @@ from django.views.static import serve
 from django.conf import settings
 from api.views import ConductorViewSet
 from viaje.views import ViajeViewSet
+from oferta.views import OfertaViewSet
 
-
-
+#Con ayuda de los viewset, nos permite generar automaticamente las URLS
 router = routers.DefaultRouter()
 router.register(r'conductores', ConductorViewSet)
 router.register(r'viajes', ViajeViewSet)
+router.register(r'ofertas', OfertaViewSet)
 
+#Son las URLs (raiz) de donde parten de api como incluye router
+#Incluira conductores,viajes y ofertas
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include(router.urls)),

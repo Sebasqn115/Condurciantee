@@ -2,7 +2,12 @@ from django.db import models
 from rol.models import RolModel
 from vehiculo.models import VehiculoModel
 
-# Create your models here.
+
+################################################
+##  ConductorModel
+## Campos de la BD
+################################################
+
 class ConductorModel(models.Model):
     id_conductor = models.AutoField(primary_key=True)
     nombre = models.CharField('Nombre', max_length=100)

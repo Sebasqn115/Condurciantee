@@ -1,5 +1,7 @@
 // 'material.dart' es para los widgets de diseño de Material Design.
 // 'provider.dart' es para la gestión de estado que conecta ViewModel y Vista.
+import 'package:condurciante/vistaModelos/oferta_viewmodel.dart';
+import 'package:condurciante/vistas/oferta_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -30,9 +32,10 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (context) => RolViewModel()),
         ChangeNotifierProvider(create: (context) => ViajeViewModel()),
         ChangeNotifierProvider(create: (context) => ConductorViewModel()),
+        ChangeNotifierProvider(create: (context) => OfertaViewModel()),
         // ... aquí puedes añadir más ViewModels en el futuro
       ],
-      child: const MaterialApp(
+      child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Condurciante',
         // La pantalla de inicio ahora es nuestro 'guardia de tráfico'.
@@ -45,7 +48,7 @@ class MyApp extends StatelessWidget {
 // Este widget actúa como un "guardia de tráfico" o "wrapper".
 // Su único trabajo es escuchar al RolViewModel y decidir qué pantalla mostrar.
 class PantallaDecisoria extends StatelessWidget {
-  const PantallaDecisoria({super.key});
+  PantallaDecisoria({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -55,12 +58,19 @@ class PantallaDecisoria extends StatelessWidget {
     // Usamos un switch para decidir qué vista mostrar.
     switch (rolViewModel.rolActual) {
       case RolUsuario.comerciante:
-        return const ViajeView(); // Si es comerciante, muestra la vista de viaje.
+        return Scaffold(
+          appBar: AppBar(title: const Text('Comerciante')),
+          body: Column(
+            children: [
+              const Expanded(child: ViajeView()),
+              Expanded(child: OfertaView()),
+            ],
+          ),
+        );
       case RolUsuario.conductor:
-        return const ConductorView(); // Si es conductor, muestra su vista.
+        return const ConductorView();
       case RolUsuario.indefinido:
       default:
-      // Si no ha elegido rol, muestra la pantalla de selección.
         return const RolView();
     }
   }

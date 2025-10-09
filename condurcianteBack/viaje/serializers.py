@@ -1,7 +1,12 @@
 from rest_framework import serializers
 from .models import ViajeModel
 
-# Create your views here.
+################################################
+##  ViajeSerializers
+## Todos los campos del  modelo
+## Un serializer que se genera automáticamente a partir del modelo
+################################################
+
 class ViajeSerializer(serializers.ModelSerializer):
     class Meta:
         model = ViajeModel

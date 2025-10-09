@@ -3,7 +3,14 @@ from rest_framework import viewsets
 from .models import Conductor
 from .serializers import ConductorSerializer
 
-# Create your views here.
+
+################################################
+##  ConductorViewSet
+##Se creo la ConductorViewSet (get,post,put,delete
+## de los conductores)
+##Se están manejando todas las operaciones CRUD.
+################################################
+
 class ConductorViewSet(viewsets.ModelViewSet):
     queryset = Conductor.objects.all()
     serializer_class = ConductorSerializer

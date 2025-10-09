@@ -1,16 +1,18 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../modelos/oferta_model.dart';
 import '../modelos/viaje_model.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/foundation.dart';
 
 class ApiService {  // 192.168.1.70
-  static const String baseUrl = 'http://10.2.83.0:8000/api/viajes/';
+  static const String baseUrlViajes = 'http://192.168.11.116:8000/api/viajes/';
+  static const String baseUrlOfertas = 'http://192.168.11.116:8000/api/ofertas/';
   static const String googleApiKey = "AIzaSyBmMQJlye_EJCrqpsjneLWxSz8e4a_s9kI"; //PONER API KEY SIN RESTRICCIONES //  API CON RESTRICCIONES: AIzaSyCql6iL5F2tzbgA9ewLXYNOLzumjZnuOJk
   // AIzaSyBmMQJlye_EJCrqpsjneLWxSz8e4a_s9kI -> API SIN RESTRICCIONES
   Future<void> agregarViaje(ViajeModel viaje) async {
     final response = await http.post(
-      Uri.parse(baseUrl),
+      Uri.parse(baseUrlViajes),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode(viaje.toJson()),
     );
@@ -19,10 +21,9 @@ class ApiService {  // 192.168.1.70
       throw Exception('Error al crear viaje: ${response.body}');
     }
   }
-
   // Renombrado para consistencia en español
   Future<List<dynamic>> obtenerConductores() async {
-    final response = await http.get(Uri.parse("$baseUrl/conductores/"));
+    final response = await http.get(Uri.parse("$baseUrlViajes/conductores/"));
 
     if (response.statusCode == 200) {
       return jsonDecode(utf8.decode(response.bodyBytes));
@@ -33,7 +34,7 @@ class ApiService {  // 192.168.1.70
 
   // Nuevo método que el ViajeViewModel necesitará, según el diagrama.
   Future<List<ViajeModel>> obtenerViajes() async {
-    final url = Uri.parse(baseUrl);
+    final url = Uri.parse(baseUrlViajes);
     final response = await http.get(url);
 
     if (response.statusCode == 200) {
@@ -131,7 +132,6 @@ class ApiService {  // 192.168.1.70
         'https://maps.googleapis.com/maps/api/place/details/json?place_id=$placeId&fields=geometry,formatted_address&key=$googleApiKey');
 
     final response = await http.get(url);
-
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       if (data['status'] == 'OK') {
@@ -142,6 +142,52 @@ class ApiService {  // 192.168.1.70
       }
     } else {
       throw Exception('Fallo al cargar los detalles del lugar');
+    }
+  }
+  //-------------------------------------------------------------------------------------------------
+  //-------------------OFERTAS-----------------------------------------------------------------------
+  // --- GET: Obtener todas las ofertas ---
+  Future<List<OfertaModel>> obtenerOfertas() async {
+    final response = await http.get(Uri.parse(baseUrlOfertas));
+
+    if (response.statusCode == 200) {
+      final List<dynamic> jsonList = jsonDecode(response.body);
+      return jsonList
+          .map((json) => OfertaModel.fromJson(json as Map<String, dynamic>))
+          .toList();
+    } else {
+      throw Exception('Error al obtener ofertas: ${response.statusCode}');
+    }
+  }
+  // --- POST: Crear una nueva oferta ---
+  Future<void> agregarOferta(OfertaModel oferta) async {
+    final response = await http.post(
+      Uri.parse(baseUrlOfertas),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(oferta.toJson()),
+    );
+
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw Exception('Error al crear oferta: ${response.statusCode}');
+    }
+  }
+  // --- Opcional: PUT (actualizar) ---
+  Future<void> actualizarOferta(OfertaModel oferta) async {
+    final response = await http.put(
+      Uri.parse('$baseUrlOfertas${oferta.id_oferta}/'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(oferta.toJson()),
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Error al actualizar oferta: ${response.statusCode}');
+    }
+  }
+  // --- Opcional: DELETE ---
+  Future<void> eliminarOferta(int id) async {
+    final response = await http.delete(Uri.parse('$baseUrlOfertas$id/'));
+    if (response.statusCode != 204) {
+      throw Exception('Error al eliminar oferta: ${response.statusCode}');
     }
   }
 }

@@ -14,18 +14,24 @@ services:
       - mysql_data:/var/lib/mysql
     ports:
       - "3306:3306"
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 5s
+      retries: 5
 
   app:
     build: .
     container_name: condurcianteapp
     restart: always
     depends_on:
-      - db
+        db:
+          condition: service_healthy
     ports:
       - "8000:8000"
     volumes:
       - ./condurcianteBack:/app/condurcianteBack
       - ./condurciantefront:/app/condurciantefront
+
     environment:
       DEBUG: "True"
       DB_NAME: condurcianteBD
@@ -38,7 +44,6 @@ services:
       /app/venv/bin/python /app/condurcianteBack/manage.py makemigrations &&
       /app/venv/bin/python /app/condurcianteBack/manage.py migrate &&
       /app/venv/bin/python /app/condurcianteBack/manage.py runserver 0.0.0.0:8000
-      sh -c "./wait-for-it.sh db:3306 -- python manage.py runserver 0.0.0.0:8000"
       "
 volumes:
   mysql_data:

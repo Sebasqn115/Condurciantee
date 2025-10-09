@@ -2,7 +2,14 @@ from django.db import models
 from comerciante.models import ComercianteModel
 from viaje.models import ViajeModel
 
-# Create your models here.
+
+################################################
+##  OfertaModel
+## Campos de la BD
+## Se importa al comerciante y al viaje
+## Porque son llaves foraneas q van en esta tabla
+################################################
+
 class OfertaModel(models.Model):
     id_oferta = models.AutoField(primary_key=True)
     dias = models.DateTimeField()
@@ -15,4 +22,4 @@ class OfertaModel(models.Model):
     diasPredeterminados = models.CharField('Dias predeterminados', max_length=200)
     id_comerciante = models.ForeignKey(ComercianteModel, verbose_name='Comerciante', on_delete=models.CASCADE)
     id_viaje = models.ForeignKey(ViajeModel, verbose_name='Viaje', on_delete=models.CASCADE)
-    
+

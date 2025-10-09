@@ -25,6 +25,8 @@ SECRET_KEY = 'django-insecure-lml13c2k=ty^v@5z3jo66vp=*k7_%^2guy%0@*=hh62os48rb%
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
+#Nos permite recibir peticiones http
+#pusimos * porque cualquier direccion ip puede estar en la app para que funcione.
 ALLOWED_HOSTS = ['*']
 
 
@@ -85,18 +87,15 @@ WSGI_APPLICATION = 'condurcianteBack.wsgi.application'
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
 import os
-
+#Datos de la base de datos, viene del documento docker compose yml
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'condurcianteBD',
-        'USER': 'condurciante',
-        'PASSWORD': 'condurciante123',
-        'HOST': 'localhost',  # nombre del servicio de MySQL en docker-compose
-        'PORT': '3306',
-        'OPTIONS': {
-            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"
-        }
+        'NAME': os.environ.get('DB_NAME'),
+        'USER': os.environ.get('DB_USER','root'),
+        'PASSWORD': os.environ.get('DB_PASSWORD','condurciante123'),
+        'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
+        'PORT': os.environ.get('DB_PORT'),
     }
 }
 
