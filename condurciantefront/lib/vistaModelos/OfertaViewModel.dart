@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../modelos/viaje_model.dart';
-import '../modelos/oferta_model.dart' as modelo;
+import '../modelos/ViajeModel.dart';
+import '../modelos/OfertaModel.dart' as modelo;
 import '../servicios/api_service.dart';
 
 enum TipoDeViaje { ida, vuelta, idaYvuelta }

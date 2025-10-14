@@ -17,7 +17,7 @@ class OfertaModel(models.Model):
     horaInicio = models.DateTimeField()
     horaFin = models.DateTimeField()
     precio = models.DecimalField('Precio', max_digits=7, decimal_places=2)
-    disponibles = models.CharField('Ofertas Disponibles', max_length=200)
+    disponibles = models.CharField('Días disponibles', max_length=100)
     tipoViaje = models.CharField('Tipo de viaje', max_length=50)
     diasPredeterminados = models.CharField('Dias predeterminados', max_length=200)
     id_comerciante = models.ForeignKey(ComercianteModel, verbose_name='Comerciante', on_delete=models.CASCADE)

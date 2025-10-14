@@ -1,19 +1,19 @@
 // 'material.dart' es para los widgets de diseño de Material Design.
 // 'provider.dart' es para la gestión de estado que conecta ViewModel y Vista.
-import 'package:condurciante/vistaModelos/oferta_viewmodel.dart';
-import 'package:condurciante/vistas/oferta_view.dart';
+import 'package:condurciante/vistaModelos/OfertaViewModel.dart';
+import 'package:condurciante/vistas/OfertaView.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 // Importamos nuestros propios archivos: la Vista y el ViewModel.
 // Es buena práctica usar rutas relativas.
-import 'vistas/viaje_view.dart';
-import 'vistaModelos/viaje_viewmodel.dart';
-import 'modelos/rol_model.dart';
-import 'vistaModelos/rol_viewmodel.dart';
-import 'vistas/rol_view.dart';
-import 'vistas/conductor_view.dart';
-import 'vistaModelos/conductor_viewmodel.dart';
+import 'vistas/ViajeView.dart';
+import 'vistaModelos/ViajeViewModel.dart';
+import 'modelos/RolModel.dart';
+import 'vistaModelos/RolViewModel.dart';
+import 'vistas/RolView.dart';
+import 'vistas/ConductorView.dart';
+import 'vistaModelos/ConductorViewModel.dart';
 
 
 // El punto de entrada principal de toda la aplicación.

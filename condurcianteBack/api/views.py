@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from rest_framework import viewsets
-from .models import Conductor
+from .models import ConductorM
 from .serializers import ConductorSerializer
 
 
@@ -12,5 +12,5 @@ from .serializers import ConductorSerializer
 ################################################
 
 class ConductorViewSet(viewsets.ModelViewSet):
-    queryset = Conductor.objects.all()
+    queryset = ConductorM.objects.all()
     serializer_class = ConductorSerializer

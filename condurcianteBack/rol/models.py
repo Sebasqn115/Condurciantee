@@ -10,3 +10,4 @@ from django.db import models
 class RolModel(models.Model):
     id_rol = models.AutoField(primary_key=True)
     tipoRol = models.CharField('Tipo de rol', max_length=50)
+    cambioRol = models.CharField('Cambio de rol', max_length=100)

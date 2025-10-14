@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../modelos/rol_model.dart';
+import '../modelos/RolModel.dart';
 
 class RolViewModel extends ChangeNotifier {
   // El estado: guardamos el rol actual. Inicia como 'indefinido'.

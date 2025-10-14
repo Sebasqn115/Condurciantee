@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import '../servicios/api_service.dart';
-import '../modelos/viaje_model.dart';
+import '../modelos/ViajeModel.dart';
 
 class ViajeViewModel extends ChangeNotifier {
   final ApiService _apiService = ApiService();

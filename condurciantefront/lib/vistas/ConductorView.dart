@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
-import '../vistaModelos/conductor_viewmodel.dart';
+import '../vistaModelos/ConductorViewModel.dart';
 import '../widgets/boton_cambiar_rol.dart';
 import 'busqueda_view.dart';
 
@@ -134,7 +134,7 @@ class _ConductorViewState extends State<ConductorView> {
                         ),
                       ),
                       onPressed: () {
-                        viewModel.registrarDisponibilidad();
+                        viewModel.registrarDisponibilidad(context); // <-- Pasamos context aquí
                       },
                     ),
                   ],

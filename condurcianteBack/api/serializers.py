@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Conductor
+from .models import ConductorM
 
 
 ################################################
@@ -10,5 +10,5 @@ from .models import Conductor
 
 class ConductorSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Conductor
+        model = ConductorM
         fields = '__all__'

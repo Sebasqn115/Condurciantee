@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../modelos/rol_model.dart';
-import '../vistaModelos/rol_viewmodel.dart';
+import '../modelos/RolModel.dart';
+import '../vistaModelos/RolViewModel.dart';
 
 class BotonCambiarRol extends StatelessWidget {
   const BotonCambiarRol({super.key});

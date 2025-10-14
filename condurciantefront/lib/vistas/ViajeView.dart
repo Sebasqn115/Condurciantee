@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
-import '../modelos/viaje_model.dart';
-import '../vistaModelos/viaje_viewmodel.dart';
+import '../modelos/ViajeModel.dart';
+import '../vistaModelos/ViajeViewModel.dart';
 import '../widgets/boton_cambiar_rol.dart';
 import 'busqueda_view.dart';
 

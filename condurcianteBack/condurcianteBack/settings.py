@@ -91,11 +91,14 @@ import os
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.environ.get('DB_NAME'),
-        'USER': os.environ.get('DB_USER','root'),
-        'PASSWORD': os.environ.get('DB_PASSWORD','condurciante123'),
-        'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
-        'PORT': os.environ.get('DB_PORT'),
+        'NAME': 'condurcianteBD',
+        'USER': 'root',
+        'PASSWORD': 'condurciante123',
+        'HOST': 'localhost',  # nombre del servicio de MySQL en docker-compose
+        'PORT': '3306',
+        'OPTIONS': {
+            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'"
+        }
     }
 }
 

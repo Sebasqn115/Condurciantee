@@ -1,6 +1,6 @@
 // lib/modelos/oferta_model.dart
 
-import 'viaje_model.dart';
+import 'ViajeModel.dart';
 
 enum TipoDeViaje { ida, vuelta, idaYvuelta }
 class OfertaModel {

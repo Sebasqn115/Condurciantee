@@ -1,13 +1,13 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import '../modelos/oferta_model.dart';
-import '../modelos/viaje_model.dart';
+import '../modelos/OfertaModel.dart';
+import '../modelos/ViajeModel.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/foundation.dart';
 
-class ApiService {  // 192.168.1.70
-  static const String baseUrlViajes = 'http://192.168.11.116:8000/api/viajes/';
-  static const String baseUrlOfertas = 'http://192.168.11.116:8000/api/ofertas/';
+class ApiService {  // Sebas: 192.168.1.70  Cecy: 192.168.11.116 UNI: 10.2.83.0
+  static const String baseUrlViajes = 'http://192.168.1.70:8000/api/viajes/';
+  static const String baseUrlOfertas = 'http://192.168.1.70:8000/api/ofertas/';
   static const String googleApiKey = "AIzaSyBmMQJlye_EJCrqpsjneLWxSz8e4a_s9kI"; //PONER API KEY SIN RESTRICCIONES //  API CON RESTRICCIONES: AIzaSyCql6iL5F2tzbgA9ewLXYNOLzumjZnuOJk
   // AIzaSyBmMQJlye_EJCrqpsjneLWxSz8e4a_s9kI -> API SIN RESTRICCIONES
   Future<void> agregarViaje(ViajeModel viaje) async {
@@ -145,45 +145,46 @@ class ApiService {  // 192.168.1.70
     }
   }
   //-------------------------------------------------------------------------------------------------
-  //-------------------OFERTAS-----------------------------------------------------------------------
-  // --- GET: Obtener todas las ofertas ---
+//-------------------OFERTAS-----------------------------------------------------------------------
+
+// --- GET: Obtener todas las ofertas ---
   Future<List<OfertaModel>> obtenerOfertas() async {
     final response = await http.get(Uri.parse(baseUrlOfertas));
-
     if (response.statusCode == 200) {
-      final List<dynamic> jsonList = jsonDecode(response.body);
-      return jsonList
-          .map((json) => OfertaModel.fromJson(json as Map<String, dynamic>))
-          .toList();
+      final List<dynamic> jsonList = jsonDecode(utf8.decode(response.bodyBytes));
+      return jsonList.map((json) => OfertaModel.fromJson(json as Map<String, dynamic>)).toList();
     } else {
       throw Exception('Error al obtener ofertas: ${response.statusCode}');
     }
   }
-  // --- POST: Crear una nueva oferta ---
-  Future<void> agregarOferta(OfertaModel oferta) async {
+
+  Future<Map<String, dynamic>> agregarOferta(OfertaModel oferta) async {
     final response = await http.post(
       Uri.parse(baseUrlOfertas),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode(oferta.toJson()),
     );
+    debugPrint('📤 Enviando oferta: ${jsonEncode(oferta.toJson())}');
+    debugPrint('📥 Respuesta del backend: ${response.body}');
 
-    if (response.statusCode != 200 && response.statusCode != 201) {
-      throw Exception('Error al crear oferta: ${response.statusCode}');
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return jsonDecode(utf8.decode(response.bodyBytes));
+    } else {
+      throw Exception('Error al crear oferta: ${response.statusCode} - ${response.body}');
     }
   }
-  // --- Opcional: PUT (actualizar) ---
+
   Future<void> actualizarOferta(OfertaModel oferta) async {
     final response = await http.put(
       Uri.parse('$baseUrlOfertas${oferta.id_oferta}/'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode(oferta.toJson()),
     );
-
     if (response.statusCode != 200) {
       throw Exception('Error al actualizar oferta: ${response.statusCode}');
     }
   }
-  // --- Opcional: DELETE ---
+
   Future<void> eliminarOferta(int id) async {
     final response = await http.delete(Uri.parse('$baseUrlOfertas$id/'));
     if (response.statusCode != 204) {

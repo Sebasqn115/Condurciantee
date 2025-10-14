@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../modelos/viaje_model.dart';
-import '../vistaModelos/oferta_viewmodel.dart' hide TipoDeViaje;
-import '../vistaModelos/viaje_viewmodel.dart';
+import '../modelos/ViajeModel.dart';
+import '../vistaModelos/OfertaViewModel.dart' hide TipoDeViaje;
+import '../vistaModelos/ViajeViewModel.dart';
 
 class OfertaView extends StatelessWidget {
   //final List<String> diasDeLaSemana = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
