@@ -2,7 +2,7 @@ from django.shortcuts import render
 from rest_framework import viewsets
 from .models import ViajeModel
 from .serializers import ViajeSerializer
-
+from rest_framework.permissions import AllowAny
 
 
 ################################################
@@ -14,4 +14,5 @@ from .serializers import ViajeSerializer
 class ViajeViewSet(viewsets.ModelViewSet):
     queryset = ViajeModel.objects.all()
     serializer_class = ViajeSerializer
+    permission_classes = [AllowAny]  # Permite acceso a todos
 
