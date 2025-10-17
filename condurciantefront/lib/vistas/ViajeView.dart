@@ -1,10 +1,13 @@
+// lib/vistas/ViajeView.dart
+
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
-import '../modelos/ViajeModel.dart';
 import '../vistaModelos/ViajeViewModel.dart';
+import '../vistaModelos/OfertaViewModel.dart';
 import '../widgets/boton_cambiar_rol.dart';
-import 'busqueda_view.dart';
+import '../widgets/formulario_viaje_widget.dart';
+import '../widgets/formulario_oferta_widget.dart';
 
 class ViajeView extends StatefulWidget {
   const ViajeView({super.key});
@@ -29,195 +32,169 @@ class _ViajeViewState extends State<ViajeView> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<ViajeViewModel>(context, listen: false).obtenerViajes();
+      // Usamos 'context.read' aquí porque solo queremos llamar a la función una vez,
+      // no necesitamos que initState se reconstruya.
+      context.read<ViajeViewModel>().obtenerViajes();
     });
   }
 
   // --- CONSTRUCCIÓN DE LA INTERFAZ DE USUARIO ---
   @override
   Widget build(BuildContext context) {
+    // Obtenemos la instancia del ViajeViewModel. Usaremos 'viewModel' de forma consistente.
+    // 'context.watch' asegura que la UI se reconstruya cuando haya cambios.
     final viewModel = context.watch<ViajeViewModel>();
+
+    // Creamos el conjunto de marcadores a partir del estado del ViewModel.
     final Set<Marker> markers = {
       if (viewModel.inicioMarker != null) viewModel.inicioMarker!,
       if (viewModel.destinoMarker != null) viewModel.destinoMarker!,
     };
 
-    // Lista con los nombres de los días para el selector.
-    final diasDeLaSemana = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    const Color colorPrincipal = Color(0xFF04364F);
 
     return Scaffold(
-      body: Stack(
-        children: [
-          // --- CAPA 1: EL MAPA DE GOOGLE (AL FONDO) ---
-          GoogleMap(
-            initialCameraPosition: _initialCameraPosition,
-            cameraTargetBounds: CameraTargetBounds(zacatecasBounds),
-            minMaxZoomPreference: const MinMaxZoomPreference(12, 16),
-            myLocationButtonEnabled: false,
-            onLongPress: viewModel.onMapLongPress,
-            markers: markers,
-            polylines: viewModel.polylines,
-          ),
+        body: Stack(
+          children: [
+            // --- CAPA 1: EL MAPA DE GOOGLE (AL FONDO) ---
+            GoogleMap(
+              initialCameraPosition: _initialCameraPosition,
+              cameraTargetBounds: CameraTargetBounds(zacatecasBounds),
+              minMaxZoomPreference: const MinMaxZoomPreference(12, 16),
+              myLocationButtonEnabled: false,
+              onLongPress: viewModel.onMapLongPress,
+              markers: markers,
+              polylines: viewModel.polylines,
+            ),
 
-          // --- CAPA 2: LA TARJETA DESLIZABLE (ENCIMA DEL MAPA) ---
-          DraggableScrollableSheet(
-            initialChildSize: 0.4,
-            minChildSize: 0.15,
-            maxChildSize: 0.9,
-            builder: (context, scrollController) {
-              return Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                  boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 10.0)],
-                ),
-                child: ListView(
-                  controller: scrollController,
-                  padding: const EdgeInsets.all(16.0),
-                  children: [
-                    Center(child: Container(width: 40, height: 5, decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(12)))),
-                    const SizedBox(height: 16),
-                    const Text('Hacer Viaje', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 20),
+            // --- CAPA 2: LA TARJETA DESLIZABLE (ENCIMA DEL MAPA) ---
+            DraggableScrollableSheet(
+              initialChildSize: 0.4,
+              minChildSize: 0.15,
+              maxChildSize: 0.9,
+              builder: (context, scrollController) {
+                return Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                    boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 10.0)],
+                  ),
+                  // Usamos un ListView para poner todos los componentes del formulario
+                  child: ListView(
+                    controller: scrollController,
+                    padding: const EdgeInsets.all(16.0),
+                    children: [
+                      // Handle gris para indicar que se puede deslizar.
+                      Center(child: Container(width: 40, height: 5, decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(12)))),
+                      const SizedBox(height: 16),
 
-                    // --- BOTÓN PARA GUARDAR EL VIAJE EN LA BASE DE DATOS ---
-                    ElevatedButton(
-                      onPressed: () async {
-                        final viewModel = context.read<ViajeViewModel>();
-                        try {
-                          await viewModel.crearViaje(
-                            tipoTransporte: "Camión",
-                            tipoMercancia: "Frutas",
-                          );
+                      // --- ENSAMBLAJE DE WIDGETS ---
+                      // Cada widget de formulario es independiente y se conecta a su propio ViewModel.
 
-                          if (viewModel.errorMessage.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Viaje agregado exitosamente')),
-                            );
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(viewModel.errorMessage)),
-                            );
-                          }
-                        } catch (e) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Error inesperado: $e')),
-                          );
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                      ),
-                      child: const Text('Agregar Viaje'),
-                    ),
-                    const SizedBox(height: 30),
+                      const FormularioViajeWidget(), // Contiene los campos de Punto Inicio/Destino.
 
-                    // --- CAMPO DE TEXTO PARA PUNTO DE INICIO ---
-                    GestureDetector(
-                      onTap: () async {
-                        final resultado = await Navigator.push(context, MaterialPageRoute(builder: (context) => const BusquedaView()));
-                        if (resultado != null && resultado is Map<String, dynamic>) {
-                          context.read<ViajeViewModel>().seleccionarDireccion(resultado, esInicio: true);
-                        }
-                      },
-                      child: AbsorbPointer(
-                        child: TextField(
-                          readOnly: true,
-                          controller: TextEditingController(text: viewModel.direccionInicio),
-                          decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.circle_outlined, color: Colors.green),
-                            labelText: 'Punto Inicio',
-                            hintText: 'Busca o mantén presionado el mapa',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      const SizedBox(height: 24),
+                      const Divider(), // Una línea para separar visualmente las secciones.
+                      const SizedBox(height: 24),
+
+                      const FormularioOfertaWidget(), // Contiene el resto del formulario (Tipo de Viaje, Cantidad, etc.).
+
+                      const SizedBox(height: 30),
+
+                      // Botón final que usa la información de AMBOS ViewModels.
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          child: const Text('Publicar Viaje'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: colorPrincipal,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
                           ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
+                          onPressed: () async {
+                            // Usamos 'context.read' dentro de callbacks para no escuchar cambios, solo llamar funciones.
+                            final viajeViewModel = context.read<ViajeViewModel>();
+                            final ofertaViewModel = context.read<OfertaViewModel>();
 
-                    // --- CAMPO DE TEXTO PARA PUNTO DE DESTINO ---
-                    GestureDetector(
-                      onTap: () async {
-                        final resultado = await Navigator.push(context, MaterialPageRoute(builder: (context) => const BusquedaView()));
-                        if (resultado != null && resultado is Map<String, dynamic>) {
-                          context.read<ViajeViewModel>().seleccionarDireccion(resultado, esInicio: false);
-                        }
-                      },
-                      child: AbsorbPointer(
-                        child: TextField(
-                          readOnly: true,
-                          controller: TextEditingController(text: viewModel.direccionDestino),
-                          decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.location_on, color: Colors.red),
-                            labelText: 'Punto Destino',
-                            hintText: 'Busca o mantén presionado el mapa',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 20),
+                            // VALIDACIÓN DEL TIPO DE VIAJE
+                            // 1. Verificamos si el tipo de viaje en OfertaViewModel es nulo.
+                            if (ofertaViewModel.tipoDeViajeSeleccionado == null) {
+                              // 2. Si es nulo, mostramos el SnackBar de advertencia.
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Falta elegir el tipo de viaje para continuar.'),
+                                  backgroundColor: Colors.orange, // Un color de advertencia
+                                ),
+                              );
+                              // 3. Detenemos la ejecución de la función.
+                              return;
+                            }
 
-                    // 👇 --- WIDGET PARA EL MONTO A PAGAR --- 👇
-                    const Text('Tarifa dispuesto a pagar', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 8),
-                    TextField(
-                      // El teclado numérico con opción para decimales.
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      // Cada vez que el usuario escribe, llamamos al método del ViewModel.
-                      onChanged: (valor) {
-                        context.read<ViajeViewModel>().actualizarMonto(valor);
-                      },
-                      decoration: InputDecoration(
-                        labelText: 'Monto por viaje',
-                        hintText: 'XX.00',
-                        // Un ícono de dinero para que se vea bien.
-                        prefixIcon: const Icon(Icons.attach_money),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        // Añadimos un botón de 'Confirmar' dentro del campo de texto.
-                        suffixIcon: TextButton(
-                          child: const Text('Confirmar'),
-                          onPressed: () {
-                            // Oculta el teclado al presionar confirmar.
-                            FocusScope.of(context).unfocus();
-                            context.read<ViajeViewModel>().confirmarMonto();
+                            try {
+                              // Lógica de guardado que tenías, ahora unificada.
+                              // 1. Crea el viaje usando los datos del ViajeViewModel
+                              await viajeViewModel.crearViaje(
+                                context: context,
+                                tipoTransporte: "Camión",
+                                tipoMercancia: "Frutas",
+                              );
+
+                              // Si hubo un error al crear el viaje, nos detenemos.
+                              if (viajeViewModel.errorMessage.isNotEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(viajeViewModel.errorMessage)));
+                                return;
+                              }
+
+                              // 2. Tomamos el viaje recién creado para asociarlo a la oferta.
+                              final viajeCreado = viajeViewModel.viajesDisponibles.last;
+                              ofertaViewModel.setViajeSeleccionado(viajeCreado);
+
+                              // 3. Creamos la oferta usando los datos del OfertaViewModel.
+                              await ofertaViewModel.crearOferta();
+
+                              // 4. Mostramos el mensaje de éxito o error final.
+                              if (ofertaViewModel.errorMessage.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Viaje creado exitosamente')));
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ofertaViewModel.errorMessage)));
+                              }
+                            } catch (e) {
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error inesperado: $e')));
+                            }
                           },
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 30),
-                  ],
-                ),
-              );
-            },
-          ),
+                    ],
+                  ),
+                );
+              },
+            ),
 
-          // --- CAPA 3: EL BOTÓN DE CAMBIAR ROL ---
-          Positioned(
-            top: 40.0,
-            right: 16.0,
-            child: BotonCambiarRol(),
-          ),
-        ],
-      ),
+            // --- CAPA 3: EL BOTÓN DE CAMBIAR ROL ---
+            const Positioned(
+              top: 40.0,
+              right: 16.0,
+              child: BotonCambiarRol(),
+            ),
+          ],
+        ),
 
-      // --- BARRA DE NAVEGACIÓN INFERIOR ---
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(icon: Icon(Icons.location_on), label: 'Viaje'),
-          BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Acuerdos'),
-          BottomNavigationBarItem(icon: Icon(Icons.inventory_2), label: 'Ofertas'),
-          BottomNavigationBarItem(icon: Icon(Icons.notifications), label: 'Alertas'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Perfil'),
-        ],
-        currentIndex: viewModel.selectedBottomNavIndex,
-        selectedItemColor: Colors.blue,
-        onTap: viewModel.onBottomNavTapped,
-      ),
-    );
-  }
+        // --- BARRA DE NAVEGACIÓN INFERIOR ---
+        bottomNavigationBar: BottomNavigationBar(
+            type: BottomNavigationBarType.fixed,
+            items: const <BottomNavigationBarItem>[
+              BottomNavigationBarItem(icon: Icon(Icons.location_on), label: 'Viaje'),
+              BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Acuerdos'),
+              BottomNavigationBarItem(icon: Icon(Icons.inventory_2), label: 'Ofertas'),
+              BottomNavigationBarItem(icon: Icon(Icons.notifications), label: 'Alertas'),
+              BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Perfil'),
+            ],
+            currentIndex: viewModel.selectedBottomNavIndex,
+            backgroundColor: colorPrincipal,
+            selectedItemColor: Colors.white,
+            unselectedItemColor: Colors.white.withOpacity(0.6),
+            onTap: viewModel.onBottomNavTapped,
+              ),
+                        );
+        }
 }

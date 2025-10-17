@@ -4,7 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import '../servicios/api_service.dart';
 import '../modelos/OfertaModel.dart';
-import '../modelos/ViajeModel.dart' hide TipoDeViaje; // ocultamos el enum duplicado
+import '../modelos/ViajeModel.dart';
 
 class ConductorViewModel extends ChangeNotifier {
   final ApiService _apiService = ApiService();
@@ -52,11 +52,11 @@ class ConductorViewModel extends ChangeNotifier {
       const diasLetras = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
       final diasSeleccionados = _diasDisponibles.map((i) => diasLetras[i]).join(',');
       final nuevaOferta = OfertaModel(
-        dias: DateTime.now(),
+        dias: [DateTime.now()],
         cantidadViajes: 1,
-        tipoViaje: TipoDeViaje.ida, // Usa el enum correcto, no un string
+        tipoViaje: TipoDeViaje.ida,
         diasPredeterminados: diasSeleccionados.split(','),
-        viaje: ViajeModel( // <-- este es el parámetro requerido
+        viaje: ViajeModel(
           idViaje: 1,
           tipoTransporte: 'Auto',
           puntoInicio: 'Zacatecas',
@@ -153,5 +153,5 @@ class ConductorViewModel extends ChangeNotifier {
   void onBottomNavTapped(int index) {
     _selectedBottomNavIndex = index;
     notifyListeners();
-  }
+            }
 }

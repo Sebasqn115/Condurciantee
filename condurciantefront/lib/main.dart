@@ -33,9 +33,8 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (context) => ViajeViewModel()),
         ChangeNotifierProvider(create: (context) => ConductorViewModel()),
         ChangeNotifierProvider(create: (context) => OfertaViewModel()),
-        // ... aquí puedes añadir más ViewModels en el futuro
       ],
-      child: MaterialApp(
+      child: const MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Condurciante',
         // La pantalla de inicio ahora es nuestro 'guardia de tráfico'.
@@ -48,7 +47,7 @@ class MyApp extends StatelessWidget {
 // Este widget actúa como un "guardia de tráfico" o "wrapper".
 // Su único trabajo es escuchar al RolViewModel y decidir qué pantalla mostrar.
 class PantallaDecisoria extends StatelessWidget {
-  PantallaDecisoria({Key? key}) : super(key: key);
+  const PantallaDecisoria({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -57,21 +56,15 @@ class PantallaDecisoria extends StatelessWidget {
 
     // Usamos un switch para decidir qué vista mostrar.
     switch (rolViewModel.rolActual) {
-      case RolUsuario.comerciante:
-        return Scaffold(
-          appBar: AppBar(title: const Text('Comerciante')),
-          body: Column(
-            children: [
-              const Expanded(child: ViajeView()),
-              Expanded(child: OfertaView()),
-            ],
-          ),
-        );
-      case RolUsuario.conductor:
-        return const ConductorView();
-      case RolUsuario.indefinido:
-      default:
-        return const RolView();
-    }
-  }
+    case RolUsuario.comerciante:
+    return const ViajeView();
+
+    case RolUsuario.conductor:
+    return const ConductorView();
+
+    case RolUsuario.indefinido:
+    default:
+    return const RolView();
+                    }
+          }
 }

@@ -2,10 +2,9 @@
 
 import 'ViajeModel.dart';
 
-enum TipoDeViaje { ida, vuelta, idaYvuelta }
 class OfertaModel {
   final int? id_oferta;
-  final DateTime dias; // Fecha de la oferta
+  final List<DateTime> dias; // Lista de días
   final int cantidadViajes;
   final TipoDeViaje tipoViaje;
   final List<String> diasPredeterminados; // Ej: ["lunes-miercoles","martes-jueves"]
@@ -44,7 +43,7 @@ class OfertaModel {
   Map<String, dynamic> toJson() {
     return {
       // 'id_oferta': id_oferta,  // No mandes si es autogenerado
-      'dias': dias.toIso8601String(),
+      'dias': dias.map((d) => d.toIso8601String()).toList(),
       'cantidadViajes': cantidadViajes,
       'tipoViaje': tipoViaje.toString().split('.').last,
       'diasPredeterminados': diasPredeterminados.join(','),
@@ -79,25 +78,25 @@ class OfertaModel {
       tipoMercancia: '',
     );
     return OfertaModel(
-      id_oferta: json['id_oferta'],
-      dias: json['dias'] != null ? DateTime.parse(json['dias']) : DateTime.now(),
-      cantidadViajes: json['cantidadViajes'] ?? 1,
-      tipoViaje: tipo,
-      diasPredeterminados: diasPred,
-      viaje: viaje,
-      tiposTransporte: json['tiposTransporte'] != null
-          ? (json['tiposTransporte'] as String).split(',')
-          : [],
-      precio: (json['precio'] != null) ? double.parse(json['precio'].toString()) : 0.0,
-      horaInicio: json['horaInicio'] != null
-          ? DateTime.parse(json['horaInicio'])
-          : DateTime.now(),
-      horaFin: json['horaFin'] != null
-          ? DateTime.parse(json['horaFin'])
-          : DateTime.now(),
-      disponibles: json['disponibles'] ?? "0",
-      idComerciante: json['id_comerciante'],
-      idViaje: json['id_viaje'],
-    );
-  }
+        id_oferta: json['id_oferta'],
+        dias: (json['dias'] as List).map((d) => DateTime.parse(d)).toList(),
+        cantidadViajes: json['cantidadViajes'] ?? 1,
+        tipoViaje: tipo,
+        diasPredeterminados: diasPred,
+        viaje: viaje,
+        tiposTransporte: json['tiposTransporte'] != null
+            ? (json['tiposTransporte'] as String).split(',')
+            : [],
+        precio: (json['precio'] != null) ? double.parse(json['precio'].toString()) : 0.0,
+        horaInicio: json['horaInicio'] != null
+            ? DateTime.parse(json['horaInicio'])
+            : DateTime.now(),
+        horaFin: json['horaFin'] != null
+            ? DateTime.parse(json['horaFin'])
+            : DateTime.now(),
+        disponibles: json['disponibles'] ?? "0",
+        idComerciante: json['id_comerciante'],
+        idViaje: json['id_viaje'],
+                        );
+            }
 }

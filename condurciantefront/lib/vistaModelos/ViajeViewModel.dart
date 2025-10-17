@@ -45,7 +45,6 @@ class ViajeViewModel extends ChangeNotifier {
   String get montoAPagar => _montoAPagar;
 
   // --- MÉTODOS PRINCIPALES ---
-
   Future<void> obtenerViajes() async {
     _isLoading = true;
     _errorMessage = "";
@@ -60,8 +59,8 @@ class ViajeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void hacerViaje() { /* ... */ }
-  void modificarViaje() { /* ... */ }
+  void hacerViaje() {}
+  void modificarViaje() {}
 
   Future<void> onMapLongPress(LatLng posicion) async {
     _isLoading = true;
@@ -76,7 +75,7 @@ class ViajeViewModel extends ChangeNotifier {
       _polylines.clear();
       try {
         _direccionInicio = await _apiService.obtenerDireccionDeLatLng(posicion);
-      } catch(e) {
+      } catch (e) {
         _direccionInicio = "Error al obtener dirección";
       }
     } else if (_destinoMarker == null) {
@@ -239,10 +238,18 @@ class ViajeViewModel extends ChangeNotifier {
   Future<void> crearViaje({
     required String tipoTransporte,
     required String tipoMercancia,
+    required BuildContext context,
   }) async {
     if (_inicioMarker == null || _destinoMarker == null) {
       _errorMessage = "Debes seleccionar puntos de inicio y destino.";
       notifyListeners();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_errorMessage),
+          backgroundColor: Colors.red,
+        ),
+      );
       return;
     }
 
@@ -250,9 +257,8 @@ class ViajeViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // Solo los campos que existen en tu modelo Django
       final nuevoViaje = ViajeModel(
-        idViaje: 0, // o null si tu modelo genera automáticamente
+        idViaje: 0,
         tipoTransporte: tipoTransporte,
         tipoMercancia: tipoMercancia,
         puntoInicio: _direccionInicio,
@@ -262,9 +268,29 @@ class ViajeViewModel extends ChangeNotifier {
       await _apiService.agregarViaje(nuevoViaje);
       viajesDisponibles.add(nuevoViaje);
       _errorMessage = "";
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("✅ Viaje agregado exitosamente"),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+
       debugPrint("Viaje agregado exitosamente");
     } catch (e) {
       _errorMessage = "Error al crear el viaje: $e";
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(_errorMessage),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+
       debugPrint(_errorMessage);
     }
 

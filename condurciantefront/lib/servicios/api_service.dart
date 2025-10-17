@@ -6,8 +6,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter/foundation.dart';
 
 class ApiService {  // Sebas: 192.168.1.70  Cecy: 192.168.11.116 UNI: 10.2.83.0
-  static const String baseUrlViajes = 'http://10.2.81.40:8000/api/viajes/';
-  static const String baseUrlOfertas = 'http://10.2.81.40:8000/api/ofertas/';
+  static const String baseUrlViajes = 'http://192.168.1.72:8000/api/viajes/';
+  static const String baseUrlOfertas = 'http://192.168.1.72:8000/api/ofertas/';
   static const String googleApiKey = "AIzaSyBmMQJlye_EJCrqpsjneLWxSz8e4a_s9kI"; //PONER API KEY SIN RESTRICCIONES //  API CON RESTRICCIONES: AIzaSyCql6iL5F2tzbgA9ewLXYNOLzumjZnuOJk
   // AIzaSyBmMQJlye_EJCrqpsjneLWxSz8e4a_s9kI -> API SIN RESTRICCIONES
   Future<void> agregarViaje(ViajeModel viaje) async {
@@ -191,4 +191,6 @@ class ApiService {  // Sebas: 192.168.1.70  Cecy: 192.168.11.116 UNI: 10.2.83.0
       throw Exception('Error al eliminar oferta: ${response.statusCode}');
     }
   }
+
+
 }

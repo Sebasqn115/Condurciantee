@@ -11,6 +11,7 @@ from vehiculo.models import VehiculoModel
 class ConductorModel(models.Model):
     id_conductor = models.AutoField(primary_key=True)
     nombre = models.CharField('Nombre', max_length=100)
+    dias_disponibles = models.JSONField('Días disponibles', default=list, blank=True)
     ap_paterno = models.CharField('Apellido paterno', max_length=100)
     ap_materno = models.CharField('Apellido materno', max_length=100)
     contrasenia = models.CharField('Contraseña', max_length=128)

@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 import '../modelos/ViajeModel.dart';
-import '../modelos/OfertaModel.dart' as modelo;
+import '../modelos/OfertaModel.dart';
 import '../servicios/api_service.dart';
-
-enum TipoDeViaje { ida, vuelta, idaYvuelta }
 
 class OfertaViewModel extends ChangeNotifier {
   // Campos
   ViajeModel? _viajeSeleccionado;
   TipoDeViaje? _tipoDeViajeSeleccionado;
   int _cantidadViajes = 1;
-  DateTime? _dia; // Fecha concreta de la oferta
+  final Set<DateTime> _diasSeleccionados = {};
   final Set<String> _diasSemanaSeleccionados = {};
   final Set<String> _diasPredeterminadosSeleccionados = {};
   final ApiService _apiService = ApiService();
@@ -18,15 +16,15 @@ class OfertaViewModel extends ChangeNotifier {
   DateTime _horaFin = DateTime.now().add(Duration(hours: 4));
   double _precio = 0.0;
   String _disponibles = "0";
-  List<modelo.OfertaModel> ofertas = [];
+  List<OfertaModel> ofertas = [];
   String errorMessage = '';
   bool _isLoading = false;
-  bool get isLoading => _isLoading;
 
   // Getters
+  bool get isLoading => _isLoading;
   TipoDeViaje? get tipoDeViajeSeleccionado => _tipoDeViajeSeleccionado;
   int get cantidadViajes => _cantidadViajes;
-  DateTime? get dia => _dia;
+  Set<DateTime> get diasSeleccionados => _diasSeleccionados;
   Set<String> get diasPredeterminadosSeleccionados => _diasPredeterminadosSeleccionados;
   Set<String> get diasSemanaSeleccionados => _diasSemanaSeleccionados;
   ViajeModel? get viajeSeleccionado => _viajeSeleccionado;
@@ -40,10 +38,17 @@ class OfertaViewModel extends ChangeNotifier {
     _viajeSeleccionado = viaje;
     notifyListeners();
   }
-  void setDia(DateTime fecha) {
-    _dia = fecha;
+
+  void agregarDia(DateTime dia) {
+    _diasSeleccionados.add(dia);
     notifyListeners();
   }
+
+  void quitarDia(DateTime dia) {
+    _diasSeleccionados.remove(dia);
+    notifyListeners();
+  }
+
   void setHoraInicio(DateTime hora) {
     _horaInicio = hora;
     notifyListeners();
@@ -91,26 +96,26 @@ class OfertaViewModel extends ChangeNotifier {
   }
 
   // Convertir tipo de viaje del ViewModel al del modelo OfertaModel
-  modelo.TipoDeViaje _convertirTipo(TipoDeViaje tipo) {
+  TipoDeViaje _convertirTipo(TipoDeViaje tipo) {
     switch (tipo) {
       case TipoDeViaje.ida:
-        return modelo.TipoDeViaje.ida;
+        return TipoDeViaje.ida;
       case TipoDeViaje.vuelta:
-        return modelo.TipoDeViaje.vuelta;
-      case TipoDeViaje.idaYvuelta:
-        return modelo.TipoDeViaje.idaYvuelta;
+        return TipoDeViaje.vuelta;
+      case TipoDeViaje.idaYVuelta:
+        return TipoDeViaje.idaYVuelta;
     }
   }
 
   // Generar oferta lista para enviarla a BD
- modelo.OfertaModel generarOferta() {
+  OfertaModel generarOferta() {
     if (_viajeSeleccionado == null || _tipoDeViajeSeleccionado == null) {
       throw Exception("Viaje o tipo de viaje no seleccionado");
     }
-    return modelo.OfertaModel(
+    return OfertaModel(
       viaje: _viajeSeleccionado!,
       id_oferta: null,
-      dias: _dia ?? DateTime.now(),
+      dias: _diasSeleccionados.toList(),
       cantidadViajes: _cantidadViajes,
       tipoViaje: _convertirTipo(_tipoDeViajeSeleccionado!),
       diasPredeterminados: _diasPredeterminadosSeleccionados.isNotEmpty
@@ -143,14 +148,14 @@ class OfertaViewModel extends ChangeNotifier {
     }
   }
   // Crear oferta usando un viaje específico
-  Future<modelo.OfertaModel> crearOfertaConViaje({required ViajeModel viaje}) async {
+  Future<OfertaModel> crearOfertaConViaje({required ViajeModel viaje}) async {
     if (_tipoDeViajeSeleccionado == null) throw Exception("Debes seleccionar tipo de viaje");
-    if (_dia == null) throw Exception("Debes seleccionar una fecha");
+    if (_diasSeleccionados.isEmpty) throw Exception("Debes seleccionar al menos una fecha");
 
-    final oferta = modelo.OfertaModel(
+    final oferta = OfertaModel(
       viaje: viaje,
       id_oferta: null,
-      dias: _dia!,
+      dias: _diasSeleccionados.toList(),
       cantidadViajes: _cantidadViajes,
       tipoViaje: _convertirTipo(_tipoDeViajeSeleccionado!),
       diasPredeterminados: _diasPredeterminadosSeleccionados.isNotEmpty
@@ -164,5 +169,5 @@ class OfertaViewModel extends ChangeNotifier {
       idComerciante: 1,
     );
     return oferta;
-  }
+            }
 }

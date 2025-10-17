@@ -8,11 +8,9 @@ class BotonCambiarRol extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Usamos Padding para darle un poco de espacio alrededor.
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: ElevatedButton(
-        // Le damos un poco de estilo para que se vea como en el mockup.
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.white,
           foregroundColor: Colors.blue.shade800,
@@ -21,12 +19,32 @@ class BotonCambiarRol extends StatelessWidget {
           ),
           elevation: 4,
         ),
-        // La acción que se ejecuta al presionar el botón.
-        onPressed: () {
-          // Llamamos a nuestro RolViewModel y le decimos que el rol ahora es 'indefinido'.
-          // Nuestro 'PantallaDecisoria' en main.dart detectará este cambio y
-          // nos llevará automáticamente a la pantalla de selección de rol.
-          context.read<RolViewModel>().seleccionarRol(RolUsuario.indefinido);
+        onPressed: () async {
+          // Mostramos el diálogo de confirmación
+          final confirmar = await showDialog<bool>(
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                title: const Text('Confirmación'),
+                content: const Text('¿Estás seguro de cambiar de rol?'),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: const Text('Cancelar'),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: const Text('Aceptar'),
+                  ),
+                ],
+              );
+            },
+          );
+
+          // Si el usuario confirma, ejecutamos la acción
+          if (confirmar ?? false) {
+            context.read<RolViewModel>().seleccionarRol(RolUsuario.indefinido);
+          }
         },
         child: const Text('Cambiar Rol'),
       ),

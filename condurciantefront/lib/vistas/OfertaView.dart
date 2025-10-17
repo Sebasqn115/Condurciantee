@@ -5,13 +5,13 @@ import '../vistaModelos/OfertaViewModel.dart' hide TipoDeViaje;
 import '../vistaModelos/ViajeViewModel.dart';
 
 class OfertaView extends StatelessWidget {
-  //final List<String> diasDeLaSemana = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
   final List<String> diasPredeterminadosOpciones = [
     'lunes-miercoles',
     'martes-jueves',
     'viernes-domingo'
   ];
   OfertaView({super.key});
+
   @override
   Widget build(BuildContext context) {
     final ofertaVM = context.watch<OfertaViewModel>();
@@ -56,75 +56,34 @@ class OfertaView extends StatelessWidget {
           ),
           const SizedBox(height: 20),
 
-          Text(
-            ofertaVM.dia != null
-                ? 'Fecha seleccionada: ${ofertaVM.dia!.toLocal().toString().split(' ')[0]}'
-                : 'No hay fecha seleccionada',
-            style: const TextStyle(fontSize: 16),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              final fechaSeleccionada = await showDatePicker(
-                context: context,
-                initialDate: ofertaVM.dia ?? DateTime.now(),
-                firstDate: DateTime.now(),
-                lastDate: DateTime.now().add(const Duration(days: 365)),
+          const Text('Días Seleccionados', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: List.generate(30, (index) {
+              final dia = DateTime.now().add(Duration(days: index));
+              final seleccionado = ofertaVM.diasSeleccionados.contains(dia);
+              return FilterChip(
+                label: Text('${dia.day}/${dia.month}'),
+                selected: seleccionado,
+                onSelected: (_) {
+                  if (seleccionado) {
+                    ofertaVM.diasSeleccionados.remove(dia);
+                  } else {
+                    ofertaVM.diasSeleccionados.add(dia);
+                  }
+                  ofertaVM.notifyListeners();
+                },
+                selectedColor: Colors.blue.shade700,
+                backgroundColor: Colors.grey.shade200,
+                checkmarkColor: Colors.white,
+                labelStyle: TextStyle(color: seleccionado ? Colors.white : Colors.black),
+                shape: const StadiumBorder(),
               );
-              if (fechaSeleccionada != null) {
-                ofertaVM.setDia(fechaSeleccionada);
-              }
-            },
-            child: const Text('Seleccionar Fecha'),
+            }),
           ),
           const SizedBox(height: 20),
-          // --- Hora Inicio y Hora Fin ---
-          Row(
-            children: [
-              Expanded(
-                child: ListTile(
-                  title: const Text('Hora Inicio'),
-                  subtitle: Text('${ofertaVM.horaInicio.hour.toString().padLeft(2,'0')}:${ofertaVM.horaInicio.minute.toString().padLeft(2,'0')}'),
-                  onTap: () async {
-                    final hora = await showTimePicker(
-                      context: context,
-                      initialTime: TimeOfDay.fromDateTime(ofertaVM.horaInicio),
-                    );
-                    if (hora != null) {
-                      ofertaVM.setHoraInicio(DateTime(
-                        ofertaVM.horaInicio.year,
-                        ofertaVM.horaInicio.month,
-                        ofertaVM.horaInicio.day,
-                        hora.hour,
-                        hora.minute,
-                      ));
-                    }
-                  },
-                ),
-              ),
-              Expanded(
-                child: ListTile(
-                  title: const Text('Hora Fin'),
-                  subtitle: Text('${ofertaVM.horaFin.hour.toString().padLeft(2,'0')}:${ofertaVM.horaFin.minute.toString().padLeft(2,'0')}'),
-                  onTap: () async {
-                    final hora = await showTimePicker(
-                      context: context,
-                      initialTime: TimeOfDay.fromDateTime(ofertaVM.horaFin),
-                    );
-                    if (hora != null) {
-                      ofertaVM.setHoraFin(DateTime(
-                        ofertaVM.horaFin.year,
-                        ofertaVM.horaFin.month,
-                        ofertaVM.horaFin.day,
-                        hora.hour,
-                        hora.minute,
-                      ));
-                    }
-                  },
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
+
           // --- Precio ---
           TextField(
             decoration: const InputDecoration(labelText: 'Precio', border: OutlineInputBorder()),
@@ -132,6 +91,7 @@ class OfertaView extends StatelessWidget {
             onChanged: (val) => ofertaVM.setPrecio(double.tryParse(val) ?? 0.0),
           ),
           const SizedBox(height: 20),
+
           // --- Disponibles ---
           TextField(
             decoration: const InputDecoration(labelText: 'Ofertas disponibles', border: OutlineInputBorder()),
@@ -139,6 +99,7 @@ class OfertaView extends StatelessWidget {
             onChanged: (val) => ofertaVM.setDisponibles(val),
           ),
           const SizedBox(height: 20),
+
           // --- Dias Predeterminados ---
           const Text('Días Predeterminados', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
@@ -158,26 +119,8 @@ class OfertaView extends StatelessWidget {
               );
             }).toList(),
           ),
-          const SizedBox(height: 20),
-          /* const Text('Días de la Semana', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: diasDeLaSemana.map((dia) {
-              final seleccionado = ofertaVM.diasSemanaSeleccionados.contains(dia);
-              return FilterChip(
-                label: Text(dia),
-                selected: seleccionado,
-                onSelected: (_) => ofertaVM.toggleDiaSemana(dia),
-                selectedColor: Colors.blue.shade700,
-                backgroundColor: Colors.grey.shade200,
-                checkmarkColor: Colors.white,
-                labelStyle: TextStyle(color: seleccionado ? Colors.white : Colors.black),
-                shape: const StadiumBorder(),
-              );
-            }).toList(),
-          ),*/
           const SizedBox(height: 30),
+
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -185,21 +128,25 @@ class OfertaView extends StatelessWidget {
                 try {
                   // --- Crear el viaje primero ---
                   await viajeVM.crearViaje(
+                    context: context,
                     tipoTransporte: "Camión",
                     tipoMercancia: "Frutas",
                   );
+
                   if (viajeVM.errorMessage.isNotEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(viajeVM.errorMessage)));
                     return;
                   }
+
                   // --- Tomamos el viaje recién creado ---
                   final viajeCreado = viajeVM.viajesDisponibles.last;
                   ofertaVM.setViajeSeleccionado(viajeCreado);
+
                   // --- Crear oferta con el viaje ---
                   await ofertaVM.crearOferta();
                   if (ofertaVM.errorMessage.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Viaje y oferta creados exitosamente')),
+                      const SnackBar(content: Text('Oferta creada exitosamente')),
                     );
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -212,7 +159,7 @@ class OfertaView extends StatelessWidget {
                   );
                 }
               },
-              child: const Text('Crear Viaje + Oferta'),
+              child: const Text('Hacer Oferta'),
             ),
           ),
         ],

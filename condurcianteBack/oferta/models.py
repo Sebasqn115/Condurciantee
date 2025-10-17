@@ -12,7 +12,7 @@ from viaje.models import ViajeModel
 
 class OfertaModel(models.Model):
     id_oferta = models.AutoField(primary_key=True)
-    dias = models.DateTimeField()
+    dias = models.JSONField()
     cantidadViajes = models.IntegerField('Cantidad de viajes')
     horaInicio = models.DateTimeField()
     horaFin = models.DateTimeField()

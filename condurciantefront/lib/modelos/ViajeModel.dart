@@ -58,6 +58,6 @@ class ViajeModel {
       'puntoInicio': puntoInicio,
       'puntoDestino': puntoDestino,
       'tipoMercancia': tipoMercancia,
-    };
-  }
+                    };
+            }
 }
